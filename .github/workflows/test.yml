@@ -1,0 +1,22 @@
+name: forge test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [01-reentrancy, 02-access-control, 03-rounding]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Install forge-std
+        working-directory: labs/${{ matrix.lab }}
+        run: forge install --no-git foundry-rs/forge-std
+      - name: Run tests
+        working-directory: labs/${{ matrix.lab }}
+        run: forge test -vv
