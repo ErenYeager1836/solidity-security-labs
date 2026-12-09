@@ -1,5 +1,7 @@
 # Solidity Security Labs
 
+[![CI](https://github.com/ErenYeager1836/solidity-security-labs/actions/workflows/test.yml/badge.svg)](https://github.com/ErenYeager1836/solidity-security-labs/actions/workflows/test.yml)
+
 Small, runnable [Foundry](https://book.getfoundry.sh/) labs that each show one classic smart contract
 vulnerability: a deliberately vulnerable contract, a working exploit, a fix, and tests proving both.
 
