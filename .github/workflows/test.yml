@@ -10,13 +10,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lab: [01-reentrancy, 02-access-control, 03-rounding]
+        lab: [01-reentrancy, 02-access-control, 03-rounding, 04-signature-replay]
     steps:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
       - name: Install forge-std
         working-directory: labs/${{ matrix.lab }}
-        run: forge install --no-git foundry-rs/forge-std
-      - name: Run tests
+        run: forge install --no-git foundry-rs/forge-std@v1.18.0
+      - name: Build
+        working-directory: labs/${{ matrix.lab }}
+        run: forge build --sizes
+      - name: Run tests (unit, fuzz, invariant)
         working-directory: labs/${{ matrix.lab }}
         run: forge test -vv
