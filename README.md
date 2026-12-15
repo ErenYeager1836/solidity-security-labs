@@ -14,8 +14,23 @@ vulnerability: a deliberately vulnerable contract, a working exploit, a fix, and
 | [01-reentrancy](labs/01-reentrancy) | Reentrancy | `VulnerableBank` | checks-effects-interactions + lock |
 | [02-access-control](labs/02-access-control) | Missing access check, `tx.origin` auth | `VulnerableVault`, `TxOriginWallet` | `onlyOwner`, `msg.sender` |
 | [03-rounding](labs/03-rounding) | Share inflation / first-depositor (ERC-4626 style) | `VulnerableVault` | virtual shares + zero-share check |
+| [04-signature-replay](labs/04-signature-replay) | Signature replay, cross-contract replay, `ecrecover` returning zero, malleability | `VulnerableVoucher` | EIP-712 domain + nonce + deadline + low-s check |
 
 Each lab has its own README with a step-by-step explanation of the attack and a set of exercises.
+
+## How the fixes are tested
+
+Every lab has unit tests that run the exploit against the vulnerable contract and show it failing against the fix.
+On top of those, each fix is checked with properties that must hold for any input:
+
+| Lab | Property test | What it asserts |
+|---|---|---|
+| 01 | `BankInvariant.t.sol` (invariant, handler with a reentrant attacker) | the bank's ETH equals the sum of balances, and deposits minus withdrawals is conserved, across random call sequences. Pointed at `VulnerableBank`, both invariants break. |
+| 02 | `AccessControlFuzz.t.sol` | no address other than the owner can drain either vault, including through a `tx.origin` relay |
+| 03 | `RoundingFuzz.t.sol` | for any seed deposit and donation, the attacker never profits and the victim's loss stays within a fixed bound |
+| 04 | `testFuzz_replays_never_pay_twice` | a voucher pays out exactly once however many times it is replayed |
+
+CI runs every lab on each push, with forge-std pinned.
 
 ## Run a lab
 
